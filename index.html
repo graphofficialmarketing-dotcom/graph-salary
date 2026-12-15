@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>ตรวจไฟล์เงินเดือน</title>
+<meta name="claude:search" content="เครื่องมือตรวจไฟล์ Batch เงินเดือนกับฐานข้อมูลพนักงาน อัปโหลดไฟล์พนักงาน (Excel/CSV) และไฟล์ Batch (Excel/PDF) แล้วดูว่ามีพนักงานจริงและเลขที่บัญชีตรงกันหรือไม่ มีหน้ารายชื่อพนักงานให้ค้นหาและแก้ไข โทนสีขาว ดำ ทอง ตารางเน้นรายการผิดด้วยสีแดงและส้ม มีกราฟที่กดเพื่อกรองรายการได้ Payroll batch checker, bank account reconciliation, employee dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--card:light-dark(#fff,#171717);--soft:light-dark(#f4f1e8,#2a261b);--ink:light-dark(#0b0b0b,#f7f5ef);--dim:light-dark(#57544c,#b0aca1);--line:light-dark(#dedbd2,#3a372f);--hot:light-dark(#b8901f,#dcb545);--err:light-dark(#7d5a00,#e8c561);--warn:var(--ink);--tick:light-dark(#b3b0a8,#68655d);--wt:var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai","Noto Sans Thai",Loma,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4.6vw,46px);line-height:1.2;font-weight:600}h2{font-size:22px;font-weight:600;line-height:1.3}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}.dim{color:var(--dim)}.sm{font-size:14px}.n{font-variant-numeric:tabular-nums}
+button,.btn,select,input:not([type=checkbox],[type=file]){font:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:8px 14px}
+button,.btn{cursor:pointer;font-weight:500}button.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.p{background:#d4ae3a;color:#0b0b0b;border-color:#d4ae3a}
+:focus-visible,.btn:focus-within{outline:3px solid var(--hot);outline-offset:2px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot);flex:none}
+[hidden]{display:none!important}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.scroll{overflow-x:auto}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{padding-block:14px;background:#0b0b0b;color:#fff;border-bottom:3px solid #c9a22c}header strong{font-size:18px}header .w{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+nav{display:flex;gap:4px}nav button{border-color:transparent;background:none;color:#fff}nav button[aria-selected=true]{background:#d4ae3a;color:#0b0b0b}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:20px}
+.file{background:var(--card);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start;border:1px solid var(--line)}.file.over{border-color:var(--hot)}
+.file b{font-weight:600;overflow-wrap:anywhere}.msg{color:var(--err);font-weight:500}
+details.map{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;padding-block:8px}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.maps label,.fm label{display:grid;gap:2px;font-size:14px}.maps select{width:100%}
+</style>
+<header><div class="w"><strong>ตรวจไฟล์เงินเดือน</strong><nav role="tablist"><button id="t-check" role="tab" aria-selected="true">ตรวจไฟล์ Batch</button><button id="t-staff" role="tab" aria-selected="false">พนักงาน</button></nav></div></header>
+<main>
+<div class="w"><div class="files">
+<section class="file" id="f-db"><div class="row" style="justify-content:space-between"><h2>ข้อมูลพนักงาน</h2><label class="btn"><input class="vh" type="file" id="in-db" accept=".xlsx,.xls,.csv">เลือกไฟล์ Excel / CSV</label></div>
+<p id="s-db"></p><label class="row sm"><input type="checkbox" id="remember"><span style="flex:1">จำข้อมูลพนักงานไว้ในเบราว์เซอร์นี้ (ไม่ควรใช้กับเครื่องที่ใช้ร่วมกัน)</span></label><div id="m-db"></div></section>
+<section class="file" id="f-ba"><div class="row" style="justify-content:space-between"><h2>ไฟล์ Batch เงินเดือน</h2><label class="btn p"><input class="vh" type="file" id="in-ba" accept=".xlsx,.xls,.csv,.pdf">เลือกไฟล์ Excel / PDF</label></div>
+<p id="s-ba"></p><form id="pw" class="row" hidden><label for="pwi" class="sm">PDF นี้มีรหัสผ่าน</label><input id="pwi" type="password" autocomplete="off" style="flex:1"><button>เปิดไฟล์</button></form><div id="m-ba"></div></section>
+</div><p class="sm dim" style="margin-top:10px">ไฟล์ถูกอ่านและตรวจในเบราว์เซอร์ของคุณ ไม่ได้ส่งไปเก็บที่อื่น</p></div>
+
+<style>
+#check,#staff{padding-block:32px 64px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 28px;margin-block:22px}.kpi b{display:block;font-size:30px;line-height:1.25;font-weight:600}
+#scale{display:flex;align-items:flex-end;height:120px;border-bottom:2px solid var(--ink);margin-top:8px}
+#scale button{flex:1 1 0;min-height:0;padding:0;border:0;border-radius:0;background:linear-gradient(var(--tick),var(--tick)) center bottom/min(3px,70%) 38% no-repeat;height:100%}
+#scale .warn{background:linear-gradient(var(--wt),var(--wt)) center bottom/min(6px,80%) 66% no-repeat}#scale .err{background:linear-gradient(var(--hot),var(--hot)) center bottom/min(8px,90%) 100% no-repeat}#scale button:hover{background-color:var(--soft)}
+.ends{display:flex;justify-content:space-between}
+.chips button{border-radius:22px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 16px;margin-top:14px}
+table{width:100%;border-collapse:collapse}th{text-align:start;font-weight:500;color:var(--dim);font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}.r{text-align:end}
+td small{display:block;color:var(--dim);font-size:14px}mark{background:#cf1717;color:#fff;border-radius:2px}.err{color:var(--err)}.warn{color:var(--warn)}td.res div{font-weight:500}td.res .err,td.res .warn{width:fit-content;border-radius:5px;padding:2px 10px;margin-bottom:4px;font-weight:600}td.res .err{background:#cf1717;color:#fff}td.res .warn{background:#ff8a1f;color:#0b0b0b}#tb tr:has(.res .err) td{background:light-dark(#fdeeee,#2c1515)}#tb tr:has(.res .warn):not(:has(.res .err)) td{background:light-dark(#fff4e8,#2b1e10)}#ts .err{color:light-dark(#cf1717,#ff7b7b);font-weight:600}
+#tb tr.flash.flash td{background:light-dark(#ffe08a,#5a4708)!important}
+.note{background:var(--soft);border-radius:8px;padding:12px 16px;margin-top:14px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--dim)}.stack td:empty{display:none}}
+</style>
+<section id="check" class="w">
+<p class="sm dim" id="demo" hidden>ตัวอย่างข้อมูลสมมติ จะหายไปเมื่อคุณเลือกไฟล์จริง</p>
+<div class="hero"><div><h1 id="head" aria-live="polite"></h1><p id="sub" class="dim" style="margin-top:6px"></p></div><div id="ring"></div></div>
+<div id="res"><div class="kpi n" id="kpi"></div>
+<div id="scale" aria-label="ทุกรายการในไฟล์ เรียงตามลำดับ"></div><div class="ends sm dim n" id="ends"></div>
+<div id="alerts"></div>
+<style>
+.hero{display:flex;gap:24px;align-items:center;justify-content:space-between}#ring{flex:none;width:132px}#ring svg{display:block;width:100%}#ring circle{fill:none;stroke-width:13}#ring text{fill:var(--ink);text-anchor:middle}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}.g .panel{margin:0;padding:16px}.g .wide{grid-column:1/-1}@media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}.hero{align-items:flex-start}#ring{width:92px}}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}.key svg{vertical-align:-1px;margin-inline-end:6px}
+.hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:40px;padding:4px 8px;border:0;background:none;text-align:start;font-weight:400}.hb:hover,.hb[aria-pressed=true]{background:var(--soft)}.hb[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.hb .t{display:flex;gap:2px;height:16px}.hb .t i{display:block;border-radius:0 4px 4px 0;min-width:2px}.hb .t i:not(:last-child){border-radius:0}
+.anim .hb .t{animation:gx .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}.anim #scale button,.anim .hist rect.b{animation:gy .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom;transform-box:fill-box}.anim #sc .pt{animation:pop .4s both}.anim #ring circle.a{animation:sw .9s ease-out both}
+@keyframes gx{from{transform:scaleX(0)}}@keyframes gy{from{transform:scaleY(0)}}@keyframes pop{from{opacity:0}}@keyframes sw{from{stroke-dasharray:0 999}}
+.ch{display:block;width:100%;height:340px;margin-top:8px}.hist{height:220px}.ch text{fill:var(--dim);font-size:13px}.ch .gr{stroke:var(--line)}.ch .pt{cursor:pointer;stroke:var(--card);stroke-width:2}.ch .pt:hover,.ch .pt:focus{stroke:var(--ink);outline:none}.hist .b:hover{opacity:.75}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.45;max-width:280px;white-space:pre-line}
+</style>
+<div class="g"><div class="panel wide"><h2>ยอดโอนเทียบกับเงินเดือนของแต่ละคน</h2><div class="key sm dim" id="sck"></div><svg class="ch" id="sc" role="group" aria-label="กราฟจุด แกนนอนเงินเดือน แกนตั้งยอดโอน"></svg><p class="sm dim" id="scn"></p></div>
+<div class="panel"><h2>จุดที่พบ แยกตามประเภท</h2><p class="sm dim">กดเพื่อกรองรายการ</p><div id="gi" style="margin-top:8px"></div></div>
+<div class="panel"><h2>ยอดโอนแยกตามแผนก (บาท)</h2><div class="key sm dim" id="gdk"></div><div id="gd" style="margin-top:8px"></div></div></div>
+<div class="row" style="margin-top:28px;justify-content:space-between"><div class="row chips" id="chips"></div><button id="x-res" hidden>ดาวน์โหลดผลตรวจ (Excel)</button></div>
+<label class="row sm" style="margin-top:12px">เตือนเมื่อยอดโอนต่างจากเงินเดือนเกิน <input id="tol" type="number" min="0" max="999" value="30" style="width:84px"> % (เว้นว่าง = ไม่ตรวจ)</label>
+<div class="panel"><table class="stack" id="tb"><thead></thead><tbody></tbody></table><button id="more" hidden style="margin-block:12px">แสดงเพิ่ม</button></div></div>
+</section>
+
+<style>
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(560px,calc(100vw - 32px))}dialog::backdrop{background:#0008}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-block:14px}.fm input,.fm select{width:100%}
+#toast{position:fixed;inset-inline:16px;bottom:20px;margin:auto;width:fit-content;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 16px;z-index:5}
+</style>
+<section id="staff" class="w" hidden>
+<h1 id="sh"></h1><div class="g"><div class="panel"><h2>จำนวนคนแยกตามแผนก</h2><p class="sm dim">กดเพื่อกรองรายชื่อ</p><div id="bars" style="margin-top:8px"></div></div><div class="panel"><h2>เงินเดือนรวมแยกตามแผนก (บาท)</h2><p class="sm dim">เฉพาะคนที่ทำงานอยู่</p><div id="pay" style="margin-top:8px"></div></div>
+<div class="panel"><h2>การกระจายของเงินเดือน</h2><svg class="ch hist" id="hs" role="img" aria-label="กราฟแท่งจำนวนคนในแต่ละช่วงเงินเดือน"></svg></div><div class="panel"><h2>ธนาคารที่พนักงานใช้ (คน)</h2><div id="bk" style="margin-top:8px"></div></div>
+<div class="panel wide"><h2>ข้อมูลที่ควรแก้ก่อนสิ้นเดือน</h2><div id="dq" style="margin-top:8px"></div></div></div>
+<div class="row" style="margin-top:28px"><input id="q" type="search" placeholder="ค้นหาชื่อ รหัส หรือเลขบัญชี" aria-label="ค้นหาพนักงาน" style="flex:1 1 220px"><select id="fd" aria-label="แผนก"></select><select id="fs" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option>ทำงานอยู่</option><option>ลาออก</option></select><button id="add" class="p">เพิ่มพนักงาน</button><button id="x-db" hidden>ดาวน์โหลด (Excel)</button></div>
+<div class="panel"><table class="stack" id="ts"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>แผนก</th><th>เลขที่บัญชี</th><th class="r">เงินเดือน</th><th>สถานะ</th><th></th></tr></thead><tbody></tbody></table><button id="more2" hidden style="margin-block:12px">แสดงเพิ่ม</button></div>
+</section>
+</main>
+<dialog id="dlg"><form id="ef"><h2 id="dt"></h2><div class="fm" id="ff"></div><p class="msg sm" id="de"></p><div class="row"><button class="p">บันทึก</button><button type="button" id="dc">ยกเลิก</button><button type="button" id="dd" style="margin-inline-start:auto;color:var(--err)">ลบพนักงาน</button></div></form></dialog>
+<div id="tip" hidden></div><div id="toast" class="row" role="status" hidden></div>
+<script src="core.js"></script><script src="app.js"></script>
+</body></html>
