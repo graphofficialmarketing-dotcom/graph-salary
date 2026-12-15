@@ -24,5 +24,6 @@
 - `index.html` หน้าจอและสี
 - `core.js` การอ่านคอลัมน์และกฎการตรวจ
 - `app.js` การเปิดไฟล์ กราฟ และตาราง
+- `logo-white.png`, `favicon.ico`, `favicon.png`, `apple-touch-icon.png` โลโก้และไอคอนบนแท็บ
 
 ใช้ [SheetJS](https://sheetjs.com) 0.18.5 และ [PDF.js](https://mozilla.github.io/pdf.js/) 3.11.174 ผ่าน cdnjs

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><title>ตรวจไฟล์เงินเดือน</title>
-<meta name="claude:search" content="เครื่องมือตรวจไฟล์ Batch เงินเดือนกับฐานข้อมูลพนักงาน อัปโหลดไฟล์พนักงาน (Excel/CSV) และไฟล์ Batch (Excel/PDF) แล้วดูว่ามีพนักงานจริงและเลขที่บัญชีตรงกันหรือไม่ มีหน้ารายชื่อพนักงานให้ค้นหาและแก้ไข โทนสีขาว ดำ ทอง ตารางเน้นรายการผิดด้วยสีแดงและส้ม มีกราฟที่กดเพื่อกรองรายการได้ Payroll batch checker, bank account reconciliation, employee dashboard.">
+<meta name="claude:search" content="เครื่องมือตรวจไฟล์ Batch เงินเดือนกับฐานข้อมูลพนักงาน อัปโหลดไฟล์พนักงาน (Excel/CSV) และไฟล์ Batch (Excel/PDF) แล้วดูว่ามีพนักงานจริงและเลขที่บัญชีตรงกันหรือไม่ มีหน้ารายชื่อพนักงานให้ค้นหาและแก้ไข มีโลโก้ GRAPH ที่แถบบน โทนสีขาว ดำ ทอง ตารางเน้นรายการผิดด้วยสีแดงและส้ม มีกราฟที่กดเพื่อกรองรายการได้ Payroll batch checker, bank account reconciliation, employee dashboard.">
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" type="image/png" href="favicon.png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
 <style>
@@ -19,7 +20,7 @@ button,.btn{cursor:pointer;font-weight:500}button.p{background:var(--ink);color:
 </style></head><body>
 
 <style>
-header{padding-block:14px;background:#0b0b0b;color:#fff;border-bottom:3px solid #c9a22c}header strong{font-size:18px}header .w{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+header{padding-block:14px;background:#0b0b0b;color:#fff;border-bottom:3px solid #c9a22c}header strong{font-size:17px;font-weight:500}.brand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}.brand img{display:block;height:26px;width:auto}header .w{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
 nav{display:flex;gap:4px}nav button{border-color:transparent;background:none;color:#fff}nav button[aria-selected=true]{background:#d4ae3a;color:#0b0b0b}
 .files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:20px}
 .file{background:var(--card);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start;border:1px solid var(--line)}.file.over{border-color:var(--hot)}
@@ -27,7 +28,7 @@ nav{display:flex;gap:4px}nav button{border-color:transparent;background:none;col
 details.map{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;padding-block:8px}
 .maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.maps label,.fm label{display:grid;gap:2px;font-size:14px}.maps select{width:100%}
 </style>
-<header><div class="w"><strong>ตรวจไฟล์เงินเดือน</strong><nav role="tablist"><button id="t-check" role="tab" aria-selected="true">ตรวจไฟล์ Batch</button><button id="t-staff" role="tab" aria-selected="false">พนักงาน</button></nav></div></header>
+<header><div class="w"><div class="brand"><img src="logo-white.png" alt="GRAPH" height="26"><strong>ตรวจไฟล์เงินเดือน</strong></div><nav role="tablist"><button id="t-check" role="tab" aria-selected="true">ตรวจไฟล์ Batch</button><button id="t-staff" role="tab" aria-selected="false">พนักงาน</button></nav></div></header>
 <main>
 <div class="w"><div class="files">
 <section class="file" id="f-db"><div class="row" style="justify-content:space-between"><h2>ข้อมูลพนักงาน</h2><label class="btn"><input class="vh" type="file" id="in-db" accept=".xlsx,.xls,.csv">เลือกไฟล์ Excel / CSV</label></div>
